@@ -20,6 +20,17 @@ object Validar {
         }
     }
 
+    //Validar
+
+    fun codigo(s: String): String? {
+        val t = s.trim()
+        return when {
+            t.isEmpty() -> "Ingresa el código"
+            !Regex("""^\d{6}$""").matches(t) -> "Son 6 dígitos"
+            else -> null
+        }
+    }
+
     fun telefono(s: String): String? {
         val t = s.replace(" ", "")
         return when {

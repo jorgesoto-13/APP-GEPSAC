@@ -33,6 +33,8 @@ class LoginActivity : AppCompatActivity() {
     private lateinit var b: ActivityLoginBinding
     private val vm: AuthViewModel by viewModels { Fabrica.auth }
     private var registro = false
+    private var codigoVisible = false
+    private var correoCodigo = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -43,7 +45,26 @@ class LoginActivity : AppCompatActivity() {
         window.statusBarColor = 0xFF432611.toInt()   // el marrón oscuro del degradado, de día y de noche
         WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightStatusBars = false
 
-        b.btnAccion.setOnClickListener { if (registro) registrar() else ingresar() }
+        b.btnAccion.setOnClickListener {
+            when {
+                codigoVisible -> verificar()
+                registro -> registrar()
+                else -> ingresar()
+            }
+        }
+
+        b.tvReenviar.setOnClickListener { vm.reenviarCodigo() }
+        b.tvVolver.setOnClickListener {
+            vm.cancelarVerificacion()
+            codigoVisible = false
+            b.etCodigo.text?.clear()
+            b.etPass.text?.clear()
+            TransitionManager.beginDelayedTransition(b.form)
+            actualizarUI()
+        }
+
+        vm.avisoCodigo.observarEvento(this) { Toast.makeText(this, it, Toast.LENGTH_LONG).show() }
+
         b.tvCambiar.setOnClickListener {
             registro = !registro
             TransitionManager.beginDelayedTransition(b.form)   // los campos aparecen/desaparecen con animación
@@ -70,8 +91,18 @@ class LoginActivity : AppCompatActivity() {
             cargando(estado == AuthEstado.Cargando)
             when (estado) {
                 is AuthEstado.Listo -> irAPanel(estado.usuario)
+
+                is AuthEstado.CodigoEnviado -> {
+                    codigoVisible = true
+                    correoCodigo = estado.email
+                    TransitionManager.beginDelayedTransition(b.form)
+                    actualizarUI()
+                }
+
                 is AuthEstado.Fallo -> mostrarError(estado.mensaje)
-                AuthEstado.Cargando, AuthEstado.Inactivo -> {}
+
+                AuthEstado.Cargando,
+                AuthEstado.Inactivo -> {}
             }
         }
         vm.restaurarSesion()
@@ -115,23 +146,48 @@ class LoginActivity : AppCompatActivity() {
     }
 
     private fun actualizarUI() {
-        val reg = if (registro) View.VISIBLE else View.GONE
+        val enCodigo = codigoVisible
+        val reg = if (registro && !enCodigo) View.VISIBLE else View.GONE
+        val login = if (enCodigo) View.GONE else View.VISIBLE
         b.tilNombre.visibility = reg
         b.tilTel.visibility = reg
         b.tilPass2.visibility = reg
-        b.tvOlvide.visibility = if (registro) View.GONE else View.VISIBLE
-        b.tvBienvenida.text = if (registro) "Crea tu cuenta" else "Bienvenido"
-        b.tvSubtitulo.text = if (registro) "Regístrate como cliente para hacer tus pedidos." else "Inicia sesión para continuar."
-        b.btnAccion.text = if (registro) "Crear cuenta" else "Ingresar"
-        b.tvCambiar.text = if (registro) "¿Ya tienes cuenta? Ingresa" else "¿Eres nuevo? Crea tu cuenta de cliente"
-        listOf(b.tilNombre, b.tilTel, b.tilEmail, b.tilPass, b.tilPass2).forEach { it.error = null }
+        b.tilEmail.visibility = login
+        b.tilPass.visibility = login
+        b.tvCambiar.visibility = login
+        b.tvOlvide.visibility = if (registro || enCodigo) View.GONE else View.VISIBLE
+        b.tilCodigo.visibility = if (enCodigo) View.VISIBLE else View.GONE
+        b.tvReenviar.visibility = if (enCodigo) View.VISIBLE else View.GONE
+        b.tvVolver.visibility = if (enCodigo) View.VISIBLE else View.GONE
+
+        if (enCodigo) {
+            b.tvBienvenida.text = "Verifica tu identidad"
+            b.tvSubtitulo.text = "Enviamos un código de 6 dígitos a $correoCodigo. Vence en 1 minuto. Si no lo encuentra en bandeja principal revise SPAM"
+
+            b.btnAccion.text = "Verificar"
+        } else {
+            b.tvBienvenida.text = if (registro) "Crea tu cuenta" else "Bienvenido"
+            b.tvSubtitulo.text = if (registro) "Regístrate como cliente para hacer tus pedidos." else "Inicia sesión para continuar."
+            b.btnAccion.text = if (registro) "Crear cuenta" else "Ingresar"
+            b.tvCambiar.text = if (registro) "¿Ya tienes cuenta? Ingresa" else "¿Eres nuevo? Crea tu cuenta de cliente"
+        }
+        listOf(b.tilNombre, b.tilTel, b.tilEmail, b.tilPass, b.tilPass2, b.tilCodigo).forEach { it.error = null }
         b.tvError.visibility = View.GONE
+    }
+
+    private fun verificar() {
+        val codigo = b.etCodigo.text.toString()
+        if (!b.tilCodigo.err(Validar.codigo(codigo))) return
+        b.tvError.visibility = View.GONE
+        vm.verificarCodigo(codigo)
     }
 
     private fun cargando(si: Boolean) {
         b.progreso.visibility = if (si) View.VISIBLE else View.GONE
         b.btnAccion.isEnabled = !si
         b.tvCambiar.isEnabled = !si
+        b.tvReenviar.isEnabled = !si
+        b.tvVolver.isEnabled = !si
     }
 
     private fun mostrarError(msg: String) {

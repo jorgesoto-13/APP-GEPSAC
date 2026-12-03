@@ -38,7 +38,7 @@ class AppContainer(contexto: Context) {
     val cloudFunctionsService: CloudFunctionsService by lazy { CloudFunctionsService(FirebaseFunctions.getInstance()) }
 
     // ---------- Repositorios ----------
-    val authRepository: AuthRepository by lazy { FirebaseAuthRepository(authService, firestoreService) }
+    val authRepository: AuthRepository by lazy { FirebaseAuthRepository(authService, firestoreService, cloudFunctionsService) }
     val usuarioRepository: UsuarioRepository by lazy { FirestoreUsuarioRepository(firestoreService) }
     val productoRepository: ProductoRepository by lazy { FirestoreProductoRepository(firestoreService) }
     val pedidoRepository: PedidoRepository by lazy { FirestorePedidoRepository(firestoreService) }
