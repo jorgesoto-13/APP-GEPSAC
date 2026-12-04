@@ -49,6 +49,19 @@
                     android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="textPassword" android:maxLength="30" />
             </com.google.android.material.textfield.TextInputLayout>
 
+            <com.google.android.material.textfield.TextInputLayout android:id="@+id/tilCodigo" style="@style/Campo"
+                android:hint="Código de 6 dígitos" android:visibility="gone">
+                <com.google.android.material.textfield.TextInputEditText android:id="@+id/etCodigo"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:inputType="number" android:digits="0123456789" android:maxLength="6" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView android:id="@+id/tvReenviar" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_gravity="end" android:layout_marginTop="4dp" android:minHeight="44dp" android:gravity="center_vertical"
+                android:paddingStart="8dp" android:paddingEnd="8dp" android:clickable="true" android:focusable="true"
+                android:background="?attr/selectableItemBackground" android:text="Reenviar código"
+                android:textColor="@color/green" android:textSize="13sp" android:textStyle="bold" android:visibility="gone" />
+
             <TextView android:id="@+id/tvOlvide" android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:layout_gravity="end" android:layout_marginTop="4dp" android:minHeight="44dp" android:gravity="center_vertical"
                 android:paddingStart="8dp" android:paddingEnd="8dp" android:clickable="true" android:focusable="true"
@@ -67,6 +80,12 @@
                 android:gravity="center" android:paddingStart="12dp" android:paddingEnd="12dp" android:clickable="true" android:focusable="true"
                 android:background="?attr/selectableItemBackground"
                 android:textColor="@color/green" android:textStyle="bold" />
+
+            <TextView android:id="@+id/tvVolver" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal" android:layout_marginTop="12dp" android:minHeight="48dp"
+                android:gravity="center" android:paddingStart="12dp" android:paddingEnd="12dp" android:clickable="true" android:focusable="true"
+                android:background="?attr/selectableItemBackground" android:text="Volver"
+                android:textColor="@color/green" android:textStyle="bold" android:visibility="gone" />
 
             <!-- Versión de la app que se está usando -->
             <TextView android:id="@+id/tvTema" android:layout_width="wrap_content" android:layout_height="wrap_content"
