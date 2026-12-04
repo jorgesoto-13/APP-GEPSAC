@@ -45,6 +45,8 @@ import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 import java.io.IOException
 import java.util.Locale
+import androidx.core.content.FileProvider
+import java.io.File
 
 class CarritoFragment : Fragment() {
 
@@ -104,6 +106,30 @@ class CarritoFragment : Fragment() {
             }
         }
 
+    private var uriFotoTemporal: Uri? = null
+    private var archivoFotoTemporal: File? = null
+
+    private val capturarFotoComprobante =
+        registerForActivityResult(
+            ActivityResultContracts.TakePicture()
+        ) { guardado ->
+
+            val procesar = callbackComprobante
+            callbackComprobante = null
+
+            try {
+                if (guardado) {
+                    uriFotoTemporal?.let { uri ->
+                        procesar?.invoke(uri)
+                    }
+                }
+            } finally {
+                archivoFotoTemporal?.delete()
+                archivoFotoTemporal = null
+                uriFotoTemporal = null
+            }
+        }
+
     private val permisoUbicacion =
         registerForActivityResult(
             ActivityResultContracts.RequestPermission()
@@ -134,6 +160,47 @@ class CarritoFragment : Fragment() {
 
         return b.root
     }
+
+    private fun abrirCamaraComprobante() {
+        try {
+            val contexto = requireContext()
+
+            val carpeta = File(
+                contexto.cacheDir,
+                "comprobantes"
+            ).apply { mkdirs() }
+
+            val archivo = File.createTempFile(
+                "comprobante_",
+                ".jpg",
+                carpeta
+            )
+
+            val uri = FileProvider.getUriForFile(
+                contexto,
+                "${contexto.packageName}.fileprovider",
+                archivo
+            )
+
+            archivoFotoTemporal = archivo
+            uriFotoTemporal = uri
+
+            capturarFotoComprobante.launch(uri)
+
+        } catch (e: Exception) {
+            archivoFotoTemporal?.delete()
+            archivoFotoTemporal = null
+            uriFotoTemporal = null
+            callbackComprobante = null
+
+            Toast.makeText(
+                requireContext(),
+                "No se pudo abrir la cámara",
+                Toast.LENGTH_LONG
+            ).show()
+        }
+    }
+
 
     override fun onViewCreated(
         view: View,
@@ -467,6 +534,12 @@ class CarritoFragment : Fragment() {
                     callbackComprobante = callback
 
                     selectorComprobante.launch("image/*")
+
+                },
+
+                tomarFoto = { callback: (Uri) -> Unit ->
+                    callbackComprobante = callback
+                    abrirCamaraComprobante()
                 },
 
                 onPagado = { metodo, referencia, comprobante ->

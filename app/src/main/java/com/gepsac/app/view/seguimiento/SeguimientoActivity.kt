@@ -1,4 +1,3 @@
-
 package com.gepsac.app.view.seguimiento
 
 import android.content.ActivityNotFoundException
@@ -16,6 +15,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
 import com.gepsac.app.GepsacApp
 import com.gepsac.app.R
 import com.gepsac.app.databinding.ActivityPedidoDetalleBinding
@@ -39,6 +39,7 @@ import com.gepsac.app.view.common.mostrarProducto
 import com.gepsac.app.view.common.soles
 import com.gepsac.app.viewmodel.SeguimientoViewModel
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import java.io.File
 
 class SeguimientoActivity : AppCompatActivity() {
 
@@ -50,18 +51,36 @@ class SeguimientoActivity : AppCompatActivity() {
 
     private var actual: Pedido? = null
 
+    // El dialogo de pago entrega este callback para procesar la imagen elegida.
     private var alElegirImagen: ((Uri) -> Unit)? = null
 
     private val selectorImagen =
-        registerForActivityResult(
-            ActivityResultContracts.GetContent()
-        ) { uri ->
-
-            if (uri != null) {
-                alElegirImagen?.invoke(uri)
-            }
-
+        registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+            val procesarImagen = alElegirImagen
             alElegirImagen = null
+            if (uri != null) procesarImagen?.invoke(uri)
+        }
+
+    private var uriFotoTemporal: Uri? = null
+    private var archivoFotoTemporal: File? = null
+
+    // Debe registrarse como propiedad de la actividad, no dentro del selector de galeria.
+    private val capturarFoto =
+        registerForActivityResult(ActivityResultContracts.TakePicture()) { guardado ->
+            val procesarImagen = alElegirImagen
+            alElegirImagen = null
+
+            try {
+                if (guardado) {
+                    uriFotoTemporal?.let { uri -> procesarImagen?.invoke(uri) }
+                }
+            } finally {
+                // PagoDialog convierte la imagen a Base64 de manera sincrona.
+                // La foto temporal ya puede borrarse despues de ese callback.
+                archivoFotoTemporal?.delete()
+                archivoFotoTemporal = null
+                uriFotoTemporal = null
+            }
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -111,10 +130,13 @@ class SeguimientoActivity : AppCompatActivity() {
                 p,
 
                 elegirImagen = { alElegir ->
-
                     alElegirImagen = alElegir
-
                     selectorImagen.launch("image/*")
+                },
+
+                tomarFoto = { alTomar ->
+                    alElegirImagen = alTomar
+                    abrirCamara()
                 },
 
                 onPagado = { metodo, referencia, comprobante ->
@@ -264,6 +286,28 @@ class SeguimientoActivity : AppCompatActivity() {
     // --------------------------------------------------
     // Abrir ubicación de entrega
     // --------------------------------------------------
+
+    private fun abrirCamara() {
+        try {
+            val carpeta = File(cacheDir, "comprobantes").apply { mkdirs() }
+            val archivo = File.createTempFile("comprobante_", ".jpg", carpeta)
+            archivoFotoTemporal = archivo
+
+            val uri = FileProvider.getUriForFile(
+                this,
+                "${packageName}.fileprovider",
+                archivo
+            )
+            uriFotoTemporal = uri
+            capturarFoto.launch(uri)
+        } catch (e: Exception) {
+            archivoFotoTemporal?.delete()
+            archivoFotoTemporal = null
+            uriFotoTemporal = null
+            alElegirImagen = null
+            Toast.makeText(this, "No se pudo abrir la cámara", Toast.LENGTH_LONG).show()
+        }
+    }
 
     private fun abrirMapa(p: Pedido) {
 
