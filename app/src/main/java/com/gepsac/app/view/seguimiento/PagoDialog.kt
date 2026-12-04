@@ -1,4 +1,5 @@
 
+
 package com.gepsac.app.view.seguimiento
 
 import android.net.Uri
@@ -44,6 +45,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 fun AppCompatActivity.mostrarPago(
     p: Pedido,
     elegirImagen: (alElegir: (Uri) -> Unit) -> Unit,
+    tomarFoto: (alTomar: (Uri) -> Unit) -> Unit,
     onPagado: (
         metodo: String,
         referencia: String,
@@ -54,6 +56,7 @@ fun AppCompatActivity.mostrarPago(
         monto = p.total,
         titulo = "Pagar pedido #${p.numero}",
         elegirImagen = elegirImagen,
+        tomarFoto = tomarFoto,
         onPagado = onPagado
     )
 }
@@ -65,6 +68,7 @@ fun AppCompatActivity.mostrarPago(
 fun AppCompatActivity.mostrarPago(
     monto: Double,
     elegirImagen: (alElegir: (Uri) -> Unit) -> Unit,
+    tomarFoto: (alTomar: (Uri) -> Unit) -> Unit,
     onPagado: (
         metodo: String,
         referencia: String,
@@ -75,6 +79,7 @@ fun AppCompatActivity.mostrarPago(
         monto = monto,
         titulo = "Completar pago",
         elegirImagen = elegirImagen,
+        tomarFoto = tomarFoto,
         onPagado = onPagado
     )
 }
@@ -87,6 +92,7 @@ private fun AppCompatActivity.mostrarPagoInterno(
     monto: Double,
     titulo: String,
     elegirImagen: (alElegir: (Uri) -> Unit) -> Unit,
+    tomarFoto: (alTomar: (Uri) -> Unit) -> Unit,
     onPagado: (
         metodo: String,
         referencia: String,
@@ -189,6 +195,9 @@ private fun AppCompatActivity.mostrarPagoInterno(
         d.btnComprobante.visibility =
             if (tarjeta) View.GONE else View.VISIBLE
 
+        d.btnTomarFoto.visibility =
+            if (tarjeta) View.GONE else View.VISIBLE
+
         d.tvAyudaComprobante.visibility =
             View.VISIBLE
 
@@ -241,36 +250,36 @@ private fun AppCompatActivity.mostrarPagoInterno(
     // Seleccionar comprobante
     // --------------------------------------------------
 
+    // Ambas opciones comparten la misma validación y vista previa.
+    fun procesarComprobante(uri: Uri) {
+        val base64 = Imagenes.codificarComprobante(this, uri)
+
+        if (base64 == null) {
+            Toast.makeText(
+                this,
+                "No se pudo usar esa imagen. Prueba con otra.",
+                Toast.LENGTH_LONG
+            ).show()
+        } else {
+            comprobante = base64
+            d.tvErrorComprobante.visibility = View.GONE
+            d.imgComprobante.visibility = View.VISIBLE
+            d.imgComprobante.mostrarProducto(base64)
+            d.btnComprobante.text = "Cambiar comprobante"
+        }
+    }
+
+    // Botón 1: seleccionar una imagen existente.
     d.btnComprobante.setOnClickListener {
-
         elegirImagen { uri ->
+            procesarComprobante(uri)
+        }
+    }
 
-            val base64 =
-                Imagenes.codificarComprobante(this, uri)
-
-            if (base64 == null) {
-
-                Toast.makeText(
-                    this,
-                    "No se pudo usar esa imagen. Prueba con otra captura.",
-                    Toast.LENGTH_LONG
-                ).show()
-
-            } else {
-
-                comprobante = base64
-
-                d.tvErrorComprobante.visibility =
-                    View.GONE
-
-                d.imgComprobante.visibility =
-                    View.VISIBLE
-
-                d.imgComprobante.mostrarProducto(base64)
-
-                d.btnComprobante.text =
-                    "Cambiar captura"
-            }
+    // Botón 2: tomar una fotografía nueva.
+    d.btnTomarFoto.setOnClickListener {
+        tomarFoto { uri ->
+            procesarComprobante(uri)
         }
     }
 
