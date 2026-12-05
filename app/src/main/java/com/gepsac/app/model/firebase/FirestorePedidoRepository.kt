@@ -13,6 +13,7 @@ import com.gepsac.app.model.NuevoPedido
 import com.gepsac.app.model.Pedido
 import com.gepsac.app.model.Usuario
 import com.gepsac.app.model.repository.ErrorApp
+import com.gepsac.app.model.repository.PagoRepository
 import com.gepsac.app.model.repository.PedidoRepository
 import com.gepsac.app.model.service.FirestoreService
 import com.gepsac.app.model.service.intentar
@@ -23,7 +24,7 @@ import kotlinx.coroutines.flow.map
 
 class FirestorePedidoRepository(
     private val firestore: FirestoreService
-) : PedidoRepository {
+) : PedidoRepository, PagoRepository {
 
     private fun pedido(id: String) =
         firestore.documento(Coleccion.PEDIDOS, id)

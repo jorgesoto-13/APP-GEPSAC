@@ -5,7 +5,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.asLiveData
 import androidx.lifecycle.viewModelScope
-import com.gepsac.app.model.ItemPedido
+import com.gepsac.app.model.DetallePedido
 import com.gepsac.app.model.NuevoPedido
 import com.gepsac.app.model.Producto
 import com.gepsac.app.model.Usuario
@@ -42,7 +42,7 @@ class NuevoPedidoViewModel(
         .alFallar(emptyList()) { _mensaje.value = Evento(it) }
         .asLiveData()
 
-    fun crear(cliente: Usuario, items: List<ItemPedido>, dir: String, tel: String, fecha: String, obs: String) {
+    fun crear(cliente: Usuario, items: List<DetallePedido>, dir: String, tel: String, fecha: String, obs: String) {
         val admin = auth.usuarioActual ?: return
         val fechaMs = Fechas.leerDia(fecha) ?: run {
             _mensaje.value = Evento("Fecha de entrega no válida")

@@ -38,34 +38,6 @@ const val PAGO_OBSERVADO = "Observado"
 const val VERSION_ESTADOS_PEDIDO = 2
 
 /**
- * Línea de un pedido.
- *
- * Se conserva el nombre y precio del producto
- * al momento de realizar la compra.
- */
-data class ItemPedido(
-    val productoId: String,
-    val nombre: String,
-    val precio: Double,
-    val cantidad: Int,
-    val imagen: String = ""
-)
-
-/**
- * Información del pago y su revisión administrativa.
- */
-data class Pago(
-    val metodo: String,
-    val monto: Double,
-    val referencia: String,
-    val fecha: Long,
-    val comprobante: String = "",
-    val estadoRevision: String = PAGO_PENDIENTE,
-    val observacionAdmin: String = "",
-    val fechaRevision: Long = 0L
-)
-
-/**
  * Información completa del pedido.
  */
 data class Pedido(
@@ -81,7 +53,7 @@ data class Pedido(
     val fechaEntrega: Long,
 
     val obs: String,
-    val items: List<ItemPedido>,
+    val items: List<DetallePedido>,
     val total: Double,
     val estado: Int,
 

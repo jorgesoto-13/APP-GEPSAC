@@ -1,7 +1,7 @@
 package com.gepsac.app.model.local
 
 import android.content.Context
-import com.gepsac.app.model.ItemPedido
+import com.gepsac.app.model.DetallePedido
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -14,10 +14,10 @@ import org.json.JSONObject
  * Es una única instancia compartida: cualquier pantalla que agregue productos (catálogo, «volver a pedir»)
  * actualiza el mismo carrito y la barra inferior lo refleja al instante.
  */
-class CarritoLocal(contexto: Context) {
+class CarritoRepository(contexto: Context) {
     private val prefs = contexto.getSharedPreferences("carrito", Context.MODE_PRIVATE)
-    private val _items = MutableStateFlow<List<ItemPedido>>(emptyList())
-    val items: StateFlow<List<ItemPedido>> = _items.asStateFlow()
+    private val _items = MutableStateFlow<List<DetallePedido>>(emptyList())
+    val items: StateFlow<List<DetallePedido>> = _items.asStateFlow()
 
     private var dueno: String? = null
 
@@ -28,7 +28,7 @@ class CarritoLocal(contexto: Context) {
         _items.value = leer(usuarioId)
     }
 
-    fun guardar(lista: List<ItemPedido>) {
+    fun guardar(lista: List<DetallePedido>) {
         _items.value = lista
         val id = dueno ?: return
         prefs.edit().putString(clave(id), aJson(lista)).apply()
@@ -42,13 +42,13 @@ class CarritoLocal(contexto: Context) {
 
     private fun clave(id: String) = "items_$id"
 
-    private fun leer(id: String): List<ItemPedido> {
+    private fun leer(id: String): List<DetallePedido> {
         val texto = prefs.getString(clave(id), null) ?: return emptyList()
         return try {
             val arr = JSONArray(texto)
             (0 until arr.length()).map { i ->
                 val o = arr.getJSONObject(i)
-                ItemPedido(
+                DetallePedido(
                     productoId = o.getString("id"),
                     nombre = o.getString("nombre"),
                     precio = o.getDouble("precio"),
@@ -61,7 +61,7 @@ class CarritoLocal(contexto: Context) {
         }
     }
 
-    private fun aJson(lista: List<ItemPedido>): String {
+    private fun aJson(lista: List<DetallePedido>): String {
         val arr = JSONArray()
         lista.forEach {
             arr.put(

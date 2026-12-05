@@ -6,9 +6,10 @@ import com.gepsac.app.model.firebase.FirestoreCatalogoRepository
 import com.gepsac.app.model.firebase.FirestorePedidoRepository
 import com.gepsac.app.model.firebase.FirestoreProductoRepository
 import com.gepsac.app.model.firebase.FirestoreUsuarioRepository
-import com.gepsac.app.model.local.CarritoLocal
+import com.gepsac.app.model.local.CarritoRepository
 import com.gepsac.app.model.repository.AuthRepository
 import com.gepsac.app.model.repository.CatalogoRepository
+import com.gepsac.app.model.repository.PagoRepository
 import com.gepsac.app.model.repository.PedidoRepository
 import com.gepsac.app.model.repository.ProductoRepository
 import com.gepsac.app.model.repository.UsuarioRepository
@@ -43,12 +44,15 @@ class AppContainer(contexto: Context) {
     val authRepository: AuthRepository by lazy { FirebaseAuthRepository(authService, firestoreService, cloudFunctionsService) }
     val usuarioRepository: UsuarioRepository by lazy { FirestoreUsuarioRepository(firestoreService) }
     val productoRepository: ProductoRepository by lazy { FirestoreProductoRepository(firestoreService) }
-    val pedidoRepository: PedidoRepository by lazy { FirestorePedidoRepository(firestoreService) }
+    // El pago vive dentro del documento del pedido: la misma clase atiende los dos repositorios.
+    private val pedidosFirestore: FirestorePedidoRepository by lazy { FirestorePedidoRepository(firestoreService) }
+    val pedidoRepository: PedidoRepository get() = pedidosFirestore
+    val pagoRepository: PagoRepository get() = pedidosFirestore
     val catalogoRepository: CatalogoRepository by lazy { FirestoreCatalogoRepository(firestoreService) }
 
     // ---------- Almacenamiento local y avisos ----------
     /** Carrito guardado en el teléfono (sobrevive al cierre de la app). */
-    val carritoLocal: CarritoLocal by lazy { CarritoLocal(appContext) }
+    val carritoRepository: CarritoRepository by lazy { CarritoRepository(appContext) }
 
     /** Avisos de cambios en los pedidos mientras la app está abierta o en segundo plano. */
     val notificador: NotificadorPedidos by lazy { NotificadorPedidos(appContext, pedidoRepository) }

@@ -12,14 +12,14 @@ import com.gepsac.app.di.Fabrica
 import com.gepsac.app.view.common.soles
 import com.gepsac.app.util.observarEvento
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.gepsac.app.viewmodel.AdminClientesViewModel
+import com.gepsac.app.viewmodel.AdminViewModel
 import com.gepsac.app.viewmodel.ResumenCliente
 
 /** Módulo de Clientes (admin): listado con ListView. Se actualiza solo cuando cambian los clientes o los pedidos. */
 class AdminClientesFragment : Fragment() {
     private var _b: FragmentAdminClientesBinding? = null
     private val b get() = _b!!
-    private val vm: AdminClientesViewModel by activityViewModels { Fabrica.adminClientes }
+    private val vm: AdminViewModel by activityViewModels { Fabrica.admin }
     private lateinit var adapter: ClienteAdapter
 
     override fun onCreateView(i: LayoutInflater, c: ViewGroup?, s: Bundle?): View {

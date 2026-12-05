@@ -7,11 +7,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.asLiveData
 import androidx.lifecycle.map
 import androidx.lifecycle.viewModelScope
-import com.gepsac.app.model.ItemPedido
+import com.gepsac.app.model.DetallePedido
 import com.gepsac.app.model.NuevoPedido
 import com.gepsac.app.model.Producto
 import com.gepsac.app.model.Usuario
-import com.gepsac.app.model.local.CarritoLocal
+import com.gepsac.app.model.local.CarritoRepository
 import com.gepsac.app.model.repository.AuthRepository
 import com.gepsac.app.model.repository.PedidoRepository
 import com.gepsac.app.model.repository.UsuarioRepository
@@ -34,7 +34,7 @@ class CarritoViewModel(
     private val pedidos: PedidoRepository,
     private val auth: AuthRepository,
     private val usuarios: UsuarioRepository,
-    private val local: CarritoLocal
+    private val local: CarritoRepository
 ) : ViewModel() {
 
     init {
@@ -43,7 +43,7 @@ class CarritoViewModel(
         }
     }
 
-    val carrito: LiveData<List<ItemPedido>> =
+    val carrito: LiveData<List<DetallePedido>> =
         local.items.asLiveData()
 
     val total: LiveData<Double> =
@@ -124,7 +124,7 @@ class CarritoViewModel(
                     }
                 }
             } else {
-                lista + ItemPedido(
+                lista + DetallePedido(
                     productoId = p.id,
                     nombre = p.nombreCompleto,
                     precio = p.precio,

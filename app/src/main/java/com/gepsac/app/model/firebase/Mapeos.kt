@@ -7,7 +7,7 @@ import com.gepsac.app.model.ESTADO_REGISTRADO
 import com.gepsac.app.model.PAGO_APROBADO
 import com.gepsac.app.model.PAGO_PENDIENTE
 import com.gepsac.app.model.VERSION_ESTADOS_PEDIDO
-import com.gepsac.app.model.ItemPedido
+import com.gepsac.app.model.DetallePedido
 import com.gepsac.app.model.NuevoPedido
 import com.gepsac.app.model.Pago
 import com.gepsac.app.model.Pedido
@@ -208,7 +208,7 @@ internal fun DocumentSnapshot.aPedido(): Pedido? {
         .filterIsInstance<Map<*, *>>()
         .map { m ->
 
-            ItemPedido(
+            DetallePedido(
                 productoId = m["productoId"].aTexto(),
                 nombre = m["nombre"].aTexto(),
                 precio = m["precio"].aDouble(),

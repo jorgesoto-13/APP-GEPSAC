@@ -7,9 +7,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.asLiveData
 import androidx.lifecycle.switchMap
 import androidx.lifecycle.viewModelScope
-import com.gepsac.app.model.ItemPedido
+import com.gepsac.app.model.DetallePedido
 import com.gepsac.app.model.Pedido
-import com.gepsac.app.model.local.CarritoLocal
+import com.gepsac.app.model.local.CarritoRepository
 import com.gepsac.app.model.repository.AuthRepository
 import com.gepsac.app.model.repository.PedidoRepository
 import com.gepsac.app.model.repository.ProductoRepository
@@ -24,11 +24,10 @@ import kotlinx.coroutines.launch
  *
  * Cliente:
  * - Consulta su pedido.
- * - Paga o reenvía un pago observado.
  * - Puede volver a pedir productos.
+ * (El pago y su revisión están en PagoViewModel.)
  *
  * Administrador:
- * - Aprueba u observa pagos.
  * - Avanza o retrocede etapas.
  * - Elimina pedidos permitidos.
  */
@@ -36,7 +35,7 @@ class SeguimientoViewModel(
     private val repo: PedidoRepository,
     auth: AuthRepository,
     private val productos: ProductoRepository,
-    private val carrito: CarritoLocal
+    private val carrito: CarritoRepository
 ) : ViewModel() {
 
     val esAdmin: Boolean =
@@ -111,53 +110,6 @@ class SeguimientoViewModel(
         }
 
     // --------------------------------------------------
-    // Registrar o reenviar pago
-    // --------------------------------------------------
-
-    fun pagar(
-        id: String,
-        metodo: String,
-        referencia: String,
-        comprobante: String
-    ) = ejecutar(
-        "Pago recibido con $metodo. ¡Gracias!"
-    ) {
-        repo.pagar(
-            id = id,
-            metodo = metodo,
-            referencia = referencia,
-            comprobante = comprobante
-        )
-    }
-
-    // --------------------------------------------------
-    // Administrador: aprobar pago
-    // --------------------------------------------------
-
-    fun aprobarPago(id: String) =
-        ejecutar(
-            "Pago aprobado correctamente. El pedido puede pasar a preparación."
-        ) {
-            repo.aprobarPago(id)
-        }
-
-    // --------------------------------------------------
-    // Administrador: observar pago
-    // --------------------------------------------------
-
-    fun observarPago(
-        id: String,
-        motivo: String
-    ) = ejecutar(
-        "Pago observado. El cliente puede corregir y reenviar su comprobante."
-    ) {
-        repo.observarPago(
-            id = id,
-            motivo = motivo
-        )
-    }
-
-    // --------------------------------------------------
     // Cliente: volver a pedir
     // --------------------------------------------------
 
@@ -183,7 +135,7 @@ class SeguimientoViewModel(
 
                 vigentes[item.productoId]?.let { producto ->
 
-                    ItemPedido(
+                    DetallePedido(
                         productoId = producto.id,
                         nombre = producto.nombreCompleto,
                         precio = producto.precio,
