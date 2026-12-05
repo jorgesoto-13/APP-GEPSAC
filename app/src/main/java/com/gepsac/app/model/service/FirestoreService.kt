@@ -22,6 +22,10 @@ class FirestoreService(private val db: FirebaseFirestore) {
     suspend fun obtener(coleccion: String, id: String): DocumentSnapshot =
         documento(coleccion, id).get().esperar()
 
+    /** Lee una vez todos los documentos de una colección (para catálogos pequeños). */
+    suspend fun obtenerColeccion(coleccion: String): List<DocumentSnapshot> =
+        db.collection(coleccion).get().esperar().documents
+
     suspend fun guardar(coleccion: String, id: String, datos: Map<String, Any?>) {
         documento(coleccion, id).set(datos).esperar()
     }

@@ -47,6 +47,17 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // ---------- catálogos (solo lectura) ----------
+    // marcas/{id} y etapas/{id}: { nombre, orden }. Se cargan con firebase/seed o a mano desde la consola.
+    match /marcas/{id} {
+      allow read: if true;
+      allow write: if false;
+    }
+    match /etapas/{id} {
+      allow read: if true;
+      allow write: if false;
+    }
+
     // ---------- contador de pedidos ----------
     // Solo puede subir de uno en uno. Lo crea a mano el administrador: { ultimo: 100000 }.
     match /contadores/pedidos {

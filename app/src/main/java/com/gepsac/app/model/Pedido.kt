@@ -7,18 +7,12 @@ package com.gepsac.app.model
  * El pedido se registra cuando el cliente confirma
  * el checkout y envía sus datos de pago.
  */
-val ESTADOS = listOf(
-    "Registrado",
-    "Pagado",
-    "En preparación",
-    "Despachado",
-    "Entregado"
-)
+val ESTADOS: List<String> get() = Catalogos.etapas   // colección `etapas` de Firestore
 
 const val ESTADO_REGISTRADO = 0
 const val ESTADO_PAGADO = 1
 
-val ULTIMO_ESTADO = ESTADOS.lastIndex
+val ULTIMO_ESTADO: Int get() = ESTADOS.lastIndex
 
 /**
  * Métodos de pago disponibles en la aplicación.
