@@ -64,7 +64,7 @@ CREATE TABLE etapa (
 
 ALTER TABLE etapa ADD CONSTRAINT etapa_pk PRIMARY KEY ( id_etapa );
 ALTER TABLE etapa ADD CONSTRAINT etapa_nombre_uk UNIQUE ( nombre );
-ALTER TABLE etapa ADD CONSTRAINT etapa_id_ck CHECK ( id_etapa BETWEEN 0 AND 5 );
+ALTER TABLE etapa ADD CONSTRAINT etapa_id_ck CHECK ( id_etapa BETWEEN 0 AND 4 );
 
 CREATE SEQUENCE seq_numero_pedido START WITH 100001 INCREMENT BY 1 NOCACHE;
 
@@ -121,7 +121,10 @@ CREATE TABLE pago (
     monto       NUMBER(10,2)  NOT NULL,
     referencia  VARCHAR2(30)  NOT NULL,
     comprobante CLOB,
-    fecha       TIMESTAMP     DEFAULT SYSTIMESTAMP NOT NULL
+    fecha       TIMESTAMP     DEFAULT SYSTIMESTAMP NOT NULL,
+    estado_revision   VARCHAR2(10)  DEFAULT 'Pendiente' NOT NULL,
+    observacion_admin VARCHAR2(200),
+    fecha_revision    TIMESTAMP
 );
 
 ALTER TABLE pago ADD CONSTRAINT pago_pk PRIMARY KEY ( id_pago );
@@ -129,6 +132,8 @@ ALTER TABLE pago ADD CONSTRAINT pago_pedido_uk UNIQUE ( id_pedido );
 ALTER TABLE pago ADD CONSTRAINT pago_metodo_ck CHECK ( metodo IN ( 'Yape', 'Plin', 'Transferencia', 'Tarjeta' ) );
 ALTER TABLE pago ADD CONSTRAINT pago_monto_ck CHECK ( monto > 0 );
 -- La captura del pago (JPEG en Base64) es obligatoria con Yape, Plin y Transferencia; con Tarjeta no lleva.
+-- El administrador revisa el comprobante: lo aprueba o lo observa con un comentario.
+ALTER TABLE pago ADD CONSTRAINT pago_revision_ck CHECK ( estado_revision IN ( 'Pendiente', 'Aprobado', 'Observado' ) );
 ALTER TABLE pago ADD CONSTRAINT pago_comprobante_ck CHECK ( metodo = 'Tarjeta' OR comprobante IS NOT NULL );
 
 -- ---------------------------------------------------------------------------
@@ -170,11 +175,10 @@ ALTER TABLE pago ADD CONSTRAINT pago_pedido_fk
 INSERT INTO marca ( nombre ) VALUES ( 'Caffe' );
 INSERT INTO marca ( nombre ) VALUES ( 'Kaphiy' );
 
-INSERT INTO etapa ( id_etapa, nombre ) VALUES ( 0, 'Por registrar' );
-INSERT INTO etapa ( id_etapa, nombre ) VALUES ( 1, 'Registrado' );
-INSERT INTO etapa ( id_etapa, nombre ) VALUES ( 2, 'Pagado' );
-INSERT INTO etapa ( id_etapa, nombre ) VALUES ( 3, 'En preparación' );
-INSERT INTO etapa ( id_etapa, nombre ) VALUES ( 4, 'Despachado' );
-INSERT INTO etapa ( id_etapa, nombre ) VALUES ( 5, 'Entregado' );
+INSERT INTO etapa ( id_etapa, nombre ) VALUES ( 0, 'Registrado' );
+INSERT INTO etapa ( id_etapa, nombre ) VALUES ( 1, 'Pagado' );
+INSERT INTO etapa ( id_etapa, nombre ) VALUES ( 2, 'En preparación' );
+INSERT INTO etapa ( id_etapa, nombre ) VALUES ( 3, 'Despachado' );
+INSERT INTO etapa ( id_etapa, nombre ) VALUES ( 4, 'Entregado' );
 
 COMMIT;

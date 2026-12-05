@@ -59,20 +59,27 @@ El registro desde la app solo permite `cliente`. El primer admin se crea a mano 
 | observacion | string | hasta 150 |
 | items | array de mapas | `{productoId, nombre, precio, cantidad}`, cantidad de 1 a 100 |
 | total | number | suma de `precio * cantidad` |
-| estado | int | 0 a 5 (índice de `ESTADOS`) |
+| estado | int | 0 a 4 (posición en la colección `etapas`) |
+| versionEstado | int | versión del esquema de etapas (2 = cinco etapas) |
 | tiempos | map | `{ "0": ts, "1": ts, ... }`, una clave por etapa alcanzada |
-| pago | map (opcional) | `{metodo, monto, referencia, fecha, comprobante}`; `comprobante` es la captura del pago en Base64 (obligatoria con Yape, Plin y transferencia; máx. 250 000 caracteres) |
+| pago | map (opcional) | `{metodo, monto, referencia, fecha, comprobante, estadoRevision, observacionAdmin, fechaRevision}`; `estadoRevision` es Pendiente, Aprobado u Observado; `comprobante` es la captura del pago en Base64 (obligatoria con Yape, Plin y transferencia; máx. 250 000 caracteres) |
 | creadoEn | timestamp | |
 
 **No se guarda nunca** número de tarjeta, vencimiento ni CVV. De `PagoDialog` solo se conserva el método, el monto y la
 referencia (código de operación, N° de operación o `Tarjeta ****1234`).
+
+### `marcas/{id}` y `etapas/{id}` (catálogos de solo lectura)
+`{ nombre: string, orden: int }`. `marcas`: caffe (Caffe, 0) y kaphiy (Kaphiy, 1). `etapas`: 0 Registrado, 1 Pagado,
+2 En preparación, 3 Despachado, 4 Entregado. La app los lee al abrir (`FirestoreCatalogoRepository`); si no hay conexión usa
+los mismos valores guardados en `Catalogos.kt`. Las reglas permiten leerlos a cualquiera y no dejan escribirlos desde la app.
 
 ### `contadores/pedidos`
 `{ ultimo: int }`. Se crea a mano con `100000`.
 
 ## 3. Reglas de negocio que también aplican las reglas de Firestore
 
-- Cliente: crea pedidos "Por registrar" y solo puede pagar un pedido propio "Registrado".
+- Cliente: crea el pedido "Registrado" al confirmar la compra y adjunta el pago con su comprobante.
+- Admin: revisa el comprobante y lo aprueba (el pedido pasa a "Pagado") o lo observa con un comentario para que el cliente lo corrija.
 - Admin: crea pedidos "Registrado", avanza o retrocede una etapa (no desde Registrado hacia adelante ni desde Pagado hacia atrás) y elimina solo pedidos sin pagar.
 - Nadie puede cambiar `items`, `total` ni `clienteId` de un pedido existente.
 

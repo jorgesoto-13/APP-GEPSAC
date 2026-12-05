@@ -41,7 +41,7 @@ CREATE TABLE producto (
 );
 
 CREATE TABLE etapa (
-    id_etapa  SMALLINT    PRIMARY KEY CHECK (id_etapa BETWEEN 0 AND 5),
+    id_etapa  SMALLINT    PRIMARY KEY CHECK (id_etapa BETWEEN 0 AND 4),
     nombre    VARCHAR(20) NOT NULL UNIQUE
 );
 
@@ -91,6 +91,11 @@ CREATE TABLE pago (
     referencia  VARCHAR(30)   NOT NULL,
     comprobante TEXT,
     fecha       TIMESTAMPTZ   NOT NULL DEFAULT now(),
+    -- El administrador revisa el comprobante: lo aprueba o lo observa con un comentario.
+    estado_revision   VARCHAR(10)  NOT NULL DEFAULT 'Pendiente'
+                      CHECK (estado_revision IN ('Pendiente', 'Aprobado', 'Observado')),
+    observacion_admin VARCHAR(200),
+    fecha_revision    TIMESTAMPTZ,
     -- La captura del pago (JPEG en Base64) es obligatoria con Yape, Plin y Transferencia; con Tarjeta no lleva.
     CONSTRAINT pago_comprobante_ck CHECK (metodo = 'Tarjeta' OR comprobante IS NOT NULL)
 );
@@ -98,5 +103,5 @@ CREATE TABLE pago (
 -- Datos fijos (catálogos)
 INSERT INTO marca (nombre) VALUES ('Caffe'), ('Kaphiy');
 INSERT INTO etapa (id_etapa, nombre) VALUES
-    (0, 'Por registrar'), (1, 'Registrado'), (2, 'Pagado'),
-    (3, 'En preparación'), (4, 'Despachado'), (5, 'Entregado');
+    (0, 'Registrado'), (1, 'Pagado'), (2, 'En preparación'),
+    (3, 'Despachado'), (4, 'Entregado');

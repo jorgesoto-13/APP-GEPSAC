@@ -39,6 +39,9 @@ graph conceptual {
   a_pag_2 [label="referencia", shape=ellipse, style="filled", fillcolor="#DCDCDC", color="#9A9A9A", fontsize=11, width=1.12, height=0.44, pos="9.00,0.50!"]
   a_pag_3 [label="fecha", shape=ellipse, style="filled", fillcolor="#DCDCDC", color="#9A9A9A", fontsize=11, width=1.00, height=0.44, pos="11.10,1.30!"]
   a_pag_4 [label="comprobante", shape=ellipse, style="filled,dashed", fillcolor="#DCDCDC", color="#9A9A9A", fontsize=11, width=1.20, height=0.44, pos="11.60,2.50!"]
+  a_pag_5 [label="estado de revisión", shape=ellipse, style="filled", fillcolor="#DCDCDC", color="#9A9A9A", fontsize=11, width=1.76, height=0.44, pos="6.40,0.40!"]
+  a_pag_6 [label="fecha de revisión", shape=ellipse, style="filled,dashed", fillcolor="#DCDCDC", color="#9A9A9A", fontsize=11, width=1.68, height=0.44, pos="11.60,0.40!"]
+  a_pag_7 [label="observación del admin", shape=ellipse, style="filled,dashed", fillcolor="#DCDCDC", color="#9A9A9A", fontsize=11, width=2.00, height=0.44, pos="13.40,1.70!"]
   a_ped_0 [label="dirección", shape=ellipse, style="filled", fillcolor="#DCDCDC", color="#9A9A9A", fontsize=11, width=1.04, height=0.44, pos="12.86,9.04!"]
   a_ped_1 [label="teléfono", shape=ellipse, style="filled", fillcolor="#DCDCDC", color="#9A9A9A", fontsize=11, width=1.00, height=0.44, pos="12.39,10.12!"]
   a_ped_2 [label="fecha de entrega", shape=ellipse, style="filled", fillcolor="#DCDCDC", color="#9A9A9A", fontsize=11, width=1.60, height=0.44, pos="11.62,11.02!"]
@@ -82,6 +85,9 @@ graph conceptual {
   pag -- a_pag_2
   pag -- a_pag_3
   pag -- a_pag_4
+  pag -- a_pag_5
+  pag -- a_pag_6
+  pag -- a_pag_7
   ped -- a_ped_0
   ped -- a_ped_1
   ped -- a_ped_2

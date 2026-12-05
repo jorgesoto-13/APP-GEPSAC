@@ -99,6 +99,9 @@ entity "PAGO" as pago {
   * referencia : texto
   comprobante : texto (captura Base64; obligatorio salvo Tarjeta)
   * fecha : fecha y hora
+  * estado_revision : texto (Pendiente, Aprobado, Observado)
+  observacion_admin : texto
+  fecha_revision : fecha y hora
 }
 
 ' --- Relaciones no identificadoras (línea punteada) ---

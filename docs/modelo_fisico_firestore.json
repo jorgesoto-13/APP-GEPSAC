@@ -102,6 +102,77 @@
         "actualizadoEn": "2026-11-18T10:00:00Z"
       }
     },
+    "marcas": {
+      "ruta": "marcas/{id}",
+      "descripcion": "Catálogo de marcas (solo lectura para la app). La app lo lee al abrir y lo usa en el catálogo y en el formulario de productos.",
+      "campos": {
+        "nombre": {
+          "tipo": "string",
+          "obligatorio": true,
+          "regla": "único: 'Caffe' o 'Kaphiy'"
+        },
+        "orden": {
+          "tipo": "number (entero)",
+          "obligatorio": true,
+          "regla": "posición en la lista (0, 1)"
+        }
+      },
+      "documentos": [
+        {
+          "id": "caffe",
+          "nombre": "Caffe",
+          "orden": 0
+        },
+        {
+          "id": "kaphiy",
+          "nombre": "Kaphiy",
+          "orden": 1
+        }
+      ]
+    },
+    "etapas": {
+      "ruta": "etapas/{id}",
+      "descripcion": "Catálogo de etapas del pedido (solo lectura para la app). El id y 'orden' coinciden con el campo 'estado' del pedido.",
+      "campos": {
+        "nombre": {
+          "tipo": "string",
+          "obligatorio": true,
+          "regla": "único"
+        },
+        "orden": {
+          "tipo": "number (entero)",
+          "obligatorio": true,
+          "regla": "0 a 4"
+        }
+      },
+      "documentos": [
+        {
+          "id": "0",
+          "nombre": "Registrado",
+          "orden": 0
+        },
+        {
+          "id": "1",
+          "nombre": "Pagado",
+          "orden": 1
+        },
+        {
+          "id": "2",
+          "nombre": "En preparación",
+          "orden": 2
+        },
+        {
+          "id": "3",
+          "nombre": "Despachado",
+          "orden": 3
+        },
+        {
+          "id": "4",
+          "nombre": "Entregado",
+          "orden": 4
+        }
+      ]
+    },
     "pedidos": {
       "ruta": "pedidos/{id}",
       "descripcion": "Un pedido con sus ítems, sus fechas por etapa y su pago. Los ítems y el pago van dentro del documento (relaciones 1:N y 1:1 incrustadas).",
@@ -174,22 +245,27 @@
         "estado": {
           "tipo": "number (entero)",
           "obligatorio": true,
-          "regla": "0 Por registrar, 1 Registrado, 2 Pagado, 3 En preparación, 4 Despachado, 5 Entregado"
+          "regla": "0 Registrado, 1 Pagado, 2 En preparación, 3 Despachado, 4 Entregado (posición en la colección 'etapas')"
         },
         "tiempos": {
           "tipo": "map<string, timestamp>",
           "obligatorio": true,
-          "regla": "una clave por etapa alcanzada: '0', '1', '2'..."
+          "regla": "una clave por etapa alcanzada: '0' a '4'"
         },
         "pago": {
           "tipo": "map",
           "obligatorio": false,
-          "regla": "{metodo, monto, referencia, fecha, comprobante}; existe desde que el pedido está Pagado"
+          "regla": "{metodo, monto, referencia, fecha, comprobante, estadoRevision, observacionAdmin, fechaRevision}; se guarda cuando el cliente paga"
         },
         "creadoEn": {
           "tipo": "timestamp",
           "obligatorio": true,
           "regla": "lo pone el servidor"
+        },
+        "versionEstado": {
+          "tipo": "number (entero)",
+          "obligatorio": true,
+          "regla": "versión del esquema de etapas (2 = cinco etapas); sirve para leer bien los pedidos antiguos"
         }
       },
       "campos_de_pago": {
@@ -217,6 +293,21 @@
           "tipo": "string",
           "obligatorio": false,
           "regla": "captura del pago en Base64 (JPEG); obligatoria con Yape, Plin y Transferencia; máximo 250 000 caracteres"
+        },
+        "estadoRevision": {
+          "tipo": "string",
+          "obligatorio": true,
+          "regla": "'Pendiente', 'Aprobado' u 'Observado': lo decide el administrador al revisar el comprobante"
+        },
+        "observacionAdmin": {
+          "tipo": "string",
+          "obligatorio": false,
+          "regla": "motivo cuando el administrador observa el pago (vacío si no hay)"
+        },
+        "fechaRevision": {
+          "tipo": "timestamp",
+          "obligatorio": false,
+          "regla": "cuándo lo revisó el administrador (0 si aún no)"
         }
       },
       "ejemplo": {
@@ -246,20 +337,23 @@
           }
         ],
         "total": 51,
-        "estado": 2,
+        "estado": 1,
         "tiempos": {
           "0": "2026-11-20T09:00:00Z",
-          "1": "2026-11-20T09:30:00Z",
-          "2": "2026-11-20T10:15:00Z"
+          "1": "2026-11-20T10:15:00Z"
         },
         "pago": {
           "metodo": "Yape",
           "monto": 51,
           "referencia": "482915",
           "fecha": "2026-11-20T10:15:00Z",
-          "comprobante": "<captura en Base64>"
+          "comprobante": "<captura en Base64>",
+          "estadoRevision": "Aprobado",
+          "observacionAdmin": "",
+          "fechaRevision": "2026-11-20T10:15:00Z"
         },
-        "creadoEn": "2026-11-20T09:00:00Z"
+        "creadoEn": "2026-11-20T09:00:00Z",
+        "versionEstado": 2
       }
     },
     "contadores": {
@@ -307,6 +401,16 @@
       "de": "pedidos.tiempos",
       "a": "pedido",
       "tipo": "1 a N incrustada (historial de etapas)"
+    },
+    {
+      "de": "productos.marca",
+      "a": "marcas/{id}.nombre",
+      "tipo": "N a 1 (por valor)"
+    },
+    {
+      "de": "pedidos.estado",
+      "a": "etapas/{id}.orden",
+      "tipo": "N a 1 (por valor)"
     }
   ],
   "indices": "Ninguno: las consultas son por un solo campo (clienteId, rol) y la app ordena las listas.",
