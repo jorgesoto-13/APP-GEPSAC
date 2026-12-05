@@ -2,11 +2,13 @@ package com.gepsac.app.di
 
 import android.content.Context
 import com.gepsac.app.model.firebase.FirebaseAuthRepository
+import com.gepsac.app.model.firebase.FirestoreCatalogoRepository
 import com.gepsac.app.model.firebase.FirestorePedidoRepository
 import com.gepsac.app.model.firebase.FirestoreProductoRepository
 import com.gepsac.app.model.firebase.FirestoreUsuarioRepository
 import com.gepsac.app.model.local.CarritoLocal
 import com.gepsac.app.model.repository.AuthRepository
+import com.gepsac.app.model.repository.CatalogoRepository
 import com.gepsac.app.model.repository.PedidoRepository
 import com.gepsac.app.model.repository.ProductoRepository
 import com.gepsac.app.model.repository.UsuarioRepository
@@ -42,6 +44,7 @@ class AppContainer(contexto: Context) {
     val usuarioRepository: UsuarioRepository by lazy { FirestoreUsuarioRepository(firestoreService) }
     val productoRepository: ProductoRepository by lazy { FirestoreProductoRepository(firestoreService) }
     val pedidoRepository: PedidoRepository by lazy { FirestorePedidoRepository(firestoreService) }
+    val catalogoRepository: CatalogoRepository by lazy { FirestoreCatalogoRepository(firestoreService) }
 
     // ---------- Almacenamiento local y avisos ----------
     /** Carrito guardado en el teléfono (sobrevive al cierre de la app). */

@@ -1,6 +1,6 @@
 package com.gepsac.app.model
 
-val MARCAS = listOf("Caffe", "Kaphiy")
+val MARCAS: List<String> get() = Catalogos.marcas   // colección `marcas` de Firestore
 
 data class Producto(
     val id: String,

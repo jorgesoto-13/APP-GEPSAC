@@ -4,6 +4,7 @@
 //   1. contadores/pedidos        { ultimo: 100000 }   (de aquí salen los números de pedido)
 //   2. el usuario administrador  (en Authentication) + su documento usuarios/{uid} con rol "admin"
 //   3. (opcional) 3 productos de ejemplo, si SEED_PRODUCTOS=1
+//   4. los catálogos marcas/{id} y etapas/{id}  { nombre, orden }   (la app los lee al abrir)
 //
 // Necesita la clave privada de la cuenta de servicio en ./serviceAccountKey.json (ver firebase/README.md).
 // Esa clave da control total del proyecto: NUNCA se sube a git ni se comparte.
@@ -90,8 +91,19 @@ async function productos() {
   console.log('+ ' + ejemplos.length + ' productos de ejemplo creados');
 }
 
+async function catalogos() {
+  const marcas = ['Caffe', 'Kaphiy'];
+  const etapas = ['Registrado', 'Pagado', 'En preparación', 'Despachado', 'Entregado'];
+  const lote = db.batch();
+  marcas.forEach((nombre, orden) => lote.set(db.doc('marcas/' + nombre.toLowerCase()), { nombre, orden }));
+  etapas.forEach((nombre, orden) => lote.set(db.doc('etapas/' + orden), { nombre, orden }));
+  await lote.commit();
+  console.log('+ catálogos marcas (' + marcas.length + ') y etapas (' + etapas.length + ') guardados');
+}
+
 (async () => {
   await contador();
+  await catalogos();
   await administrador();
   await productos();
   console.log('\nListo. Borra la clave privada (serviceAccountKey.json) y revócala en la consola de Firebase.');
