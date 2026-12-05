@@ -1,13 +1,15 @@
 // Saca de Firebase el modelo físico REAL de GEPSAC y lo guarda en JSON.
 //
-// Lee las colecciones usuarios, productos, pedidos y contadores y genera docs/export_firestore.json con:
+// Lee las colecciones usuarios, productos, pedidos, contadores, marcas y etapas y genera docs/export_firestore.json con:
 //   - cuántos documentos tiene cada colección,
 //   - cada campo con su tipo y en cuántos documentos aparece (así se ve cuáles son obligatorios),
 //   - un documento de ejemplo por colección.
+// Con --todos agrega además TODOS los documentos de cada colección (los datos reales, enmascarados).
 //
 // Privacidad: por defecto los datos personales (nombre, correo, teléfono, dirección) salen ENMASCARADOS y las
 // imágenes en Base64 se reemplazan por su tamaño. Así el archivo se puede entregar sin exponer a nadie.
-// Para ver los datos tal cual: node exportar-modelo.js --sin-enmascarar
+// También se ocultan la referencia del pago y la ubicación (latitud/longitud) del punto de entrega.
+// Para ver los datos tal cual: node exportar-modelo.js --sin-enmascarar   (no subas ese archivo a git)
 //
 // Necesita la clave de la cuenta de servicio en ./serviceAccountKey.json (la misma del seed; nunca se sube a git).
 // Es de SOLO LECTURA: no modifica nada en Firebase.
@@ -22,8 +24,13 @@ if (!fs.existsSync(RUTA_CLAVE)) {
   process.exit(1);
 }
 const ENMASCARAR = !process.argv.includes('--sin-enmascarar');
-const COLECCIONES = ['usuarios', 'productos', 'pedidos', 'contadores'];
-const CAMPOS_PERSONALES = ['nombre', 'email', 'telefono', 'direccion', 'clienteNombre', 'clienteEmail', 'direcciones', 'observacion'];
+const TODOS = process.argv.includes('--todos');
+const COLECCIONES = ['usuarios', 'productos', 'pedidos', 'contadores', 'marcas', 'etapas'];
+// En estas colecciones no hay datos de personas: sus ids y nombres se dejan tal cual.
+const COLECCIONES_PUBLICAS = ['productos', 'contadores', 'marcas', 'etapas'];
+const CAMPOS_PERSONALES = ['nombre', 'email', 'telefono', 'direccion', 'clienteNombre', 'clienteEmail', 'direcciones',
+  'observacion', 'referencia', 'clienteId', 'creadoPor'];
+const CAMPOS_UBICACION = ['latitud', 'longitud'];
 
 admin.initializeApp({ credential: admin.credential.cert(require(RUTA_CLAVE)) });
 const db = admin.firestore();
@@ -58,14 +65,16 @@ function rutasDe(valor, ruta, acumulado) {
   else if (t === 'array') for (const e of valor) rutasDe(e, ruta + '[]', acumulado);
 }
 
-function aTextoJson(v, clave) {
+function aTextoJson(v, clave, publica) {
   const t = tipoDe(v);
+  if (ENMASCARAR && !publica && CAMPOS_UBICACION.includes(clave) && t.startsWith('number')) return '<ubicación oculta>';
   if (t === 'timestamp') return v.toDate().toISOString();
-  if (t === 'array') return v.map((e) => aTextoJson(e, clave));
-  if (t === 'map') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, aTextoJson(x, k)]));
+  if (t === 'array') return v.map((e) => aTextoJson(e, clave, publica));
+  // Las líneas del pedido (items) solo tienen datos del producto: no se ocultan.
+  if (t === 'map') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, aTextoJson(x, k, publica || clave === 'items')]));
   if (t === 'string') {
     if (v.length > 200) return '<texto largo (' + v.length + ' caracteres)>'; // imágenes y comprobantes en Base64
-    if (ENMASCARAR && CAMPOS_PERSONALES.includes(clave)) return enmascarar(v, clave);
+    if (ENMASCARAR && !publica && CAMPOS_PERSONALES.includes(clave)) return enmascarar(v, clave);
   }
   return v;
 }
@@ -82,6 +91,7 @@ function enmascarar(v, clave) {
     proyecto: admin.app().options.credential.projectId || require(RUTA_CLAVE).project_id,
     motor: 'Cloud Firestore',
     datos_personales: ENMASCARAR ? 'enmascarados' : 'sin enmascarar',
+    incluye_todos_los_documentos: TODOS,
     colecciones: {},
   };
 
@@ -104,8 +114,14 @@ function enmascarar(v, clave) {
         obligatorio: total > 0 && c.documentos === total,
       };
     }
-    const ejemplo = snap.docs[0] ? { id_documento: ENMASCARAR ? '<id>' : snap.docs[0].id, ...aTextoJson(snap.docs[0].data(), '') } : null;
+    const publica = COLECCIONES_PUBLICAS.includes(nombre);
+    const comoJson = (doc, i) => ({
+      id_documento: ENMASCARAR && !publica ? '<id ' + (i + 1) + '>' : doc.id,
+      ...aTextoJson(doc.data(), '', publica),
+    });
+    const ejemplo = snap.docs[0] ? comoJson(snap.docs[0], 0) : null;
     salida.colecciones[nombre] = { total_documentos: total, campos: resumen, ejemplo };
+    if (TODOS) salida.colecciones[nombre].documentos = snap.docs.map(comoJson);
     console.log(nombre + ': ' + total + ' documentos, ' + Object.keys(resumen).length + ' campos');
   }
 
