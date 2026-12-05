@@ -1,3 +1,4 @@
+
 package com.gepsac.app.model.repository
 
 import com.gepsac.app.model.NuevoPedido
@@ -6,31 +7,91 @@ import com.gepsac.app.model.Usuario
 import kotlinx.coroutines.flow.Flow
 
 interface PedidoRepository {
-    /** Todos los pedidos (administrador). */
+
+    /**
+     * Observa todos los pedidos.
+     * Normalmente se utiliza desde la administración.
+     */
     fun observarTodos(): Flow<List<Pedido>>
 
-    /** Solo los pedidos de un cliente. */
+    /**
+     * Observa únicamente los pedidos de un cliente.
+     */
     fun observarDeCliente(clienteId: String): Flow<List<Pedido>>
 
-    /** Un pedido; emite null si se elimina o no existe. */
+    /**
+     * Observa un pedido específico.
+     */
     fun observar(id: String): Flow<Pedido?>
 
     /**
-     * Crea el pedido con el siguiente número. Si lo crea el administrador entra "Registrado",
-     * si lo crea el cliente entra "Por registrar". Devuelve el número asignado.
+     * Crea un pedido manualmente.
+     *
+     * Se conserva para las operaciones administrativas
+     * que todavía puedan necesitar esta función.
      */
-    suspend fun crear(nuevo: NuevoPedido, creador: Usuario): Result<Long>
+    suspend fun crear(
+        nuevo: NuevoPedido,
+        creador: Usuario
+    ): Result<Long>
 
+    /**
+     * Crea el pedido junto con la información del pago.
+     *
+     * Esta operación se utilizará desde el checkout.
+     *
+     * El pedido se crea como Registrado y el pago queda
+     * Pendiente de revisión administrativa.
+     */
+    suspend fun crearConPago(
+        nuevo: NuevoPedido,
+        creador: Usuario,
+        metodo: String,
+        referencia: String,
+        comprobante: String = ""
+    ): Result<Long>
+
+    /**
+     * Avanza el pedido a la siguiente etapa.
+     */
     suspend fun avanzar(id: String): Result<Unit>
 
+    /**
+     * Retrocede el pedido a la etapa anterior.
+     */
     suspend fun retroceder(id: String): Result<Unit>
 
     /**
-     * Registra el pago de un pedido "Registrado" y lo pasa a "Pagado".
-     * [comprobante] es la captura del pago en Base64 (opcional, vacío si no hay).
+     * Registra un pago o reenvía uno observado.
+     *
+     * El pago queda pendiente de revisión.
      */
-    suspend fun pagar(id: String, metodo: String, referencia: String, comprobante: String = ""): Result<Unit>
+    suspend fun pagar(
+        id: String,
+        metodo: String,
+        referencia: String,
+        comprobante: String = ""
+    ): Result<Unit>
 
-    /** Solo se puede eliminar un pedido que aún no está pagado. */
+    /**
+     * El administrador aprueba el pago.
+     *
+     * El pedido pasa a Pagado.
+     */
+    suspend fun aprobarPago(id: String): Result<Unit>
+
+    /**
+     * El administrador observa el pago e indica
+     * al cliente qué debe corregir.
+     */
+    suspend fun observarPago(
+        id: String,
+        motivo: String
+    ): Result<Unit>
+
+    /**
+     * Elimina un pedido permitido por las reglas
+     * del repositorio.
+     */
     suspend fun eliminar(id: String): Result<Unit>
 }

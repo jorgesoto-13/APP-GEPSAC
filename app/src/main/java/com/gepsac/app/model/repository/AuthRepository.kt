@@ -7,7 +7,12 @@ interface AuthRepository {
     /** Usuario con sesión iniciada (null si no hay). */
     val usuarioActual: Usuario?
 
-    suspend fun ingresar(email: String, pass: String): Result<Usuario>
+    suspend fun ingresar(email: String, pass: String): Result<Unit>
+
+    /** Comprueba el código recibido por correo. Si es correcto, la sesión queda abierta y devuelve el usuario. */
+    suspend fun verificarCodigo(codigo: String): Result<Usuario>
+
+    suspend fun reenviarCodigo(): Result<Unit>
 
     suspend fun registrar(nombre: String, telefono: String, email: String, pass: String): Result<Usuario>
 
@@ -18,4 +23,7 @@ interface AuthRepository {
     suspend fun recuperarContrasena(email: String): Result<Unit>
 
     fun cerrarSesion()
+
+    /** Descarta la verificación pendiente y cierra la sesión de Firebase. */
+    fun cancelarVerificacion()
 }
