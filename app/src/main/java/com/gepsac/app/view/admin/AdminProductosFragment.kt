@@ -26,13 +26,13 @@ import com.gepsac.app.view.common.presentacion
 import com.gepsac.app.util.Validar
 import com.gepsac.app.util.observarEvento
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.gepsac.app.viewmodel.AdminProductosViewModel
+import com.gepsac.app.viewmodel.AdminViewModel
 
 /** Módulo de Administración: gestión de productos. */
 class AdminProductosFragment : Fragment() {
     private var _b: FragmentAdminProductosBinding? = null
     private val b get() = _b!!
-    private val vm: AdminProductosViewModel by activityViewModels { Fabrica.adminProductos }
+    private val vm: AdminViewModel by activityViewModels { Fabrica.admin }
     private lateinit var adapter: ProductoAdapter
 
     // Imagen (Base64) elegida en el diálogo abierto, aún sin guardar, y su vista previa

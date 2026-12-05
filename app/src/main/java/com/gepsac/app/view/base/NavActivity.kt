@@ -48,7 +48,7 @@ abstract class NavActivity : AppCompatActivity() {
         b.btnAjustes.setOnClickListener { Tema.mostrarSelector(this) }
         b.tvSalir.setOnClickListener {
             contenedor.notificador.detener()
-            contenedor.carritoLocal.cerrar()
+            contenedor.carritoRepository.cerrar()
             auth.cerrarSesion()
             irALogin()
         }

@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 
 /** Listado de pedidos: el cliente ve los suyos, el administrador ve todos. Incluye filtro por etapa y búsqueda. */
-class PedidosViewModel(
+class PedidoViewModel(
     repo: PedidoRepository,
     auth: AuthRepository
 ) : ViewModel() {

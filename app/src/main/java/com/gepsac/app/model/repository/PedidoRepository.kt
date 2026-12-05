@@ -62,34 +62,6 @@ interface PedidoRepository {
     suspend fun retroceder(id: String): Result<Unit>
 
     /**
-     * Registra un pago o reenvía uno observado.
-     *
-     * El pago queda pendiente de revisión.
-     */
-    suspend fun pagar(
-        id: String,
-        metodo: String,
-        referencia: String,
-        comprobante: String = ""
-    ): Result<Unit>
-
-    /**
-     * El administrador aprueba el pago.
-     *
-     * El pedido pasa a Pagado.
-     */
-    suspend fun aprobarPago(id: String): Result<Unit>
-
-    /**
-     * El administrador observa el pago e indica
-     * al cliente qué debe corregir.
-     */
-    suspend fun observarPago(
-        id: String,
-        motivo: String
-    ): Result<Unit>
-
-    /**
      * Elimina un pedido permitido por las reglas
      * del repositorio.
      */

@@ -6,7 +6,7 @@ import android.widget.ArrayAdapter
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
-import com.gepsac.app.model.ItemPedido
+import com.gepsac.app.model.DetallePedido
 import com.gepsac.app.model.Producto
 import com.gepsac.app.model.Usuario
 import com.gepsac.app.databinding.DialogNuevoPedidoBinding
@@ -25,7 +25,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 fun Fragment.mostrarNuevoPedido(
     clientes: List<Usuario>,
     productos: List<Producto>,
-    onConfirmar: (cliente: Usuario, items: List<ItemPedido>, dir: String, tel: String, fecha: String, obs: String) -> Unit
+    onConfirmar: (cliente: Usuario, items: List<DetallePedido>, dir: String, tel: String, fecha: String, obs: String) -> Unit
 ) {
     if (clientes.isEmpty() || productos.isEmpty()) {
         Toast.makeText(requireContext(), "Se necesita al menos un cliente y un producto activo", Toast.LENGTH_LONG).show()
@@ -70,7 +70,7 @@ fun Fragment.mostrarNuevoPedido(
         ).all { it }
 
         var cantidadesOk = true
-        val items = mutableListOf<ItemPedido>()
+        val items = mutableListOf<DetallePedido>()
         filas.forEachIndexed { i, f ->
             val txt = f.etCant.text.toString()
             val e = Validar.cantidad(txt)
@@ -80,7 +80,7 @@ fun Fragment.mostrarNuevoPedido(
                 val n = txt.trim().toIntOrNull() ?: 0
                 if (n > 0) {
                     val p = productos[i]
-                    items.add(ItemPedido(p.id, p.nombreCompleto, p.precio, n))
+                    items.add(DetallePedido(p.id, p.nombreCompleto, p.precio, n))
                 }
             }
         }

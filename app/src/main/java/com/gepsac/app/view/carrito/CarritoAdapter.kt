@@ -3,7 +3,7 @@ package com.gepsac.app.view.carrito
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
-import com.gepsac.app.model.ItemPedido
+import com.gepsac.app.model.DetallePedido
 import com.gepsac.app.databinding.ItemCarritoBinding
 import com.gepsac.app.view.common.AnimadorLista
 import com.gepsac.app.view.common.soles
@@ -13,9 +13,9 @@ class CarritoAdapter(
     private val onCambio: (String, Int) -> Unit,
     private val onEliminar: (String) -> Unit
 ) : RecyclerView.Adapter<CarritoAdapter.VH>() {
-    private var data = listOf<ItemPedido>()
+    private var data = listOf<DetallePedido>()
     private val animador = AnimadorLista()
-    fun submit(l: List<ItemPedido>) { data = l; notifyDataSetChanged() }
+    fun submit(l: List<DetallePedido>) { data = l; notifyDataSetChanged() }
 
     class VH(val b: ItemCarritoBinding) : RecyclerView.ViewHolder(b.root)
 

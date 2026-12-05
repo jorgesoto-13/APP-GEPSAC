@@ -6,7 +6,7 @@ package com.gepsac.app.model
  */
 data class NuevoPedido(
     val cliente: Usuario,
-    val items: List<ItemPedido>,
+    val items: List<DetallePedido>,
     val direccion: String,
     val telefono: String,
     val fechaEntrega: Long,

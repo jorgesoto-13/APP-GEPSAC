@@ -21,13 +21,13 @@ import com.gepsac.app.view.admin.mostrarNuevoPedido
 import com.gepsac.app.view.common.crearChips
 import com.gepsac.app.view.seguimiento.SeguimientoActivity
 import com.gepsac.app.util.observarEvento
-import com.gepsac.app.viewmodel.PedidosViewModel
+import com.gepsac.app.viewmodel.PedidoViewModel
 
 /** Módulo de Pedidos: cliente ve los suyos, admin ve todos. */
 class PedidosFragment : Fragment() {
     private var _b: FragmentPedidosBinding? = null
     private val b get() = _b!!
-    private val vm: PedidosViewModel by activityViewModels { Fabrica.pedidos }
+    private val vm: PedidoViewModel by activityViewModels { Fabrica.pedidos }
     private val nuevoVm: NuevoPedidoViewModel by viewModels { Fabrica.nuevoPedido }   // solo se usa si es admin
     private lateinit var adapter: PedidoAdapter
 

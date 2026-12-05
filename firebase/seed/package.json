@@ -4,7 +4,8 @@
   "description": "Crea los datos iniciales de GEPSAC en Firebase (contador, administrador y productos de ejemplo)",
   "scripts": {
     "seed": "node seed.js",
-    "exportar": "node exportar-modelo.js"
+    "exportar": "node exportar-modelo.js",
+    "exportar-todo": "node exportar-modelo.js --todos"
   },
   "dependencies": {
     "firebase-admin": "^14.5.1"

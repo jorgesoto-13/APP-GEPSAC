@@ -37,6 +37,7 @@ import com.gepsac.app.view.common.fecha
 import com.gepsac.app.view.common.fechaHora
 import com.gepsac.app.view.common.mostrarProducto
 import com.gepsac.app.view.common.soles
+import com.gepsac.app.viewmodel.PagoViewModel
 import com.gepsac.app.viewmodel.SeguimientoViewModel
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.io.File
@@ -47,6 +48,10 @@ class SeguimientoActivity : AppCompatActivity() {
 
     private val vm: SeguimientoViewModel by viewModels {
         Fabrica.seguimiento
+    }
+
+    private val pagoVm: PagoViewModel by viewModels {
+        Fabrica.pago
     }
 
     private var actual: Pedido? = null
@@ -141,7 +146,7 @@ class SeguimientoActivity : AppCompatActivity() {
 
                 onPagado = { metodo, referencia, comprobante ->
 
-                    vm.pagar(
+                    pagoVm.pagar(
                         p.id,
                         metodo,
                         referencia,
@@ -162,7 +167,7 @@ class SeguimientoActivity : AppCompatActivity() {
             confirmar(
                 "¿Confirmas que el comprobante del pedido #${p.numero} es correcto y deseas aprobar el pago?"
             ) {
-                vm.aprobarPago(p.id)
+                pagoVm.aprobarPago(p.id)
             }
         }
 
@@ -270,6 +275,15 @@ class SeguimientoActivity : AppCompatActivity() {
         }
 
         vm.mensaje.observarEvento(this) {
+
+            Toast.makeText(
+                this,
+                it,
+                Toast.LENGTH_LONG
+            ).show()
+        }
+
+        pagoVm.mensaje.observarEvento(this) {
 
             Toast.makeText(
                 this,
@@ -422,7 +436,7 @@ class SeguimientoActivity : AppCompatActivity() {
 
                 } else {
 
-                    vm.observarPago(
+                    pagoVm.observarPago(
                         p.id,
                         motivo
                     )
